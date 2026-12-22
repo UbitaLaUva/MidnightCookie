@@ -1,20 +1,38 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(CharacterController))]
 public class ThirdPersonCharacterController : MonoBehaviour
 {
     private InputActionsPersonaje movimientos;
     private CharacterController characterController;
 
+    [Header("Movimiento")]
     [SerializeField] private float velocidad = 1;
     [SerializeField] private float multiplicadorVelocidad = 10;
     public float gravedad = -9.81f;
     public float velocidadSalto = 5;
-    public float velocidadRotacion = 200f;
-   // public float velocidadTransicionAnim = 5f;
+
+    [Header("Giro del personaje")]
+    [Tooltip("Activado: al moverse mira hacia donde apunta la camara (tipo Fortnite).\nDesactivado: mira hacia donde camina (tipo Zelda / Mario).")]
+    [SerializeField] private bool mirarHaciaCamara = true;
+    [Tooltip("Grados por segundo")]
+    [SerializeField] private float velocidadGiro = 720f;
+
+    [Header("Camara")]
+    [Tooltip("Objeto vacio hijo del personaje. Debe ser tambien el Tracking Target de la CinemachineCamera.")]
+    [SerializeField] private Transform objetivoCamara;
+    [Tooltip("Grados que gira la camara por cada pixel que se mueve el mouse")]
+    [SerializeField] private float sensibilidadMouse = 0.1f;
+    [SerializeField] private bool invertirY = false;
+    [Tooltip("Cuanto puede mirar hacia arriba (negativo)")]
+    [SerializeField] private float anguloMinimo = -30f;
+    [Tooltip("Cuanto puede mirar hacia abajo (positivo)")]
+    [SerializeField] private float anguloMaximo = 60f;
 
     private Vector3 velocidadVertical;
-    //public float salud = 50;
-    //public Animator modelAnimator;
+    private float camaraHorizontal;
+    private float camaraVertical;
 
     private void Awake()
     {
@@ -22,7 +40,7 @@ public class ThirdPersonCharacterController : MonoBehaviour
         characterController = GetComponent<CharacterController>();
     }
 
-    void OnEnable()
+    private void OnEnable()
     {
         movimientos.Enable();
     }
@@ -32,31 +50,64 @@ public class ThirdPersonCharacterController : MonoBehaviour
         movimientos.Disable();
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
+
+        // La camara empieza mirando hacia donde mira el personaje
+        camaraHorizontal = transform.eulerAngles.y;
+
+        if (objetivoCamara == null)
+        {
+            Debug.LogError("Falta asignar 'Objetivo Camara' en el Inspector.", this);
+            enabled = false;
+        }
     }
 
-    // Update is called once per frame
-    void Update()
+    private void Update()
+    {
+        LeerMouse();
+        MoverPersonaje();
+
+        // Va al final: el objetivo es hijo del personaje, asi que se fija su rotacion
+        // en el mundo para que el giro del personaje no arrastre la camara.
+        objetivoCamara.rotation = Quaternion.Euler(camaraVertical, camaraHorizontal, 0f);
+    }
+
+    private void LeerMouse()
+    {
+        if (Mouse.current == null) return;
+
+        // El delta del mouse ya es "por frame", por eso NO se multiplica por Time.deltaTime
+        Vector2 mouse = Mouse.current.delta.ReadValue() * sensibilidadMouse;
+
+        camaraHorizontal += mouse.x;
+        camaraVertical += invertirY ? mouse.y : -mouse.y;
+        camaraVertical = Mathf.Clamp(camaraVertical, anguloMinimo, anguloMaximo);
+    }
+
+    private void MoverPersonaje()
     {
         bool estaEnSuelo = characterController.isGrounded;
-
         Vector2 input = movimientos.Personaje.Caminar.ReadValue<Vector2>();
 
-        //mover solo hacia delante y atras
-        Vector3 movimiento = transform.forward * input.y;
+        // Direccion relativa a la camara, usando solo su giro horizontal
+        Quaternion giroCamara = Quaternion.Euler(0f, camaraHorizontal, 0f);
+        Vector3 direccion = giroCamara * new Vector3(input.x, 0f, input.y);
+        direccion = Vector3.ClampMagnitude(direccion, 1f); // que en diagonal no vaya mas rapido
 
-        //mover solo hacia todos los lados
-        //Vector3 movimiento = transform.right * input.x + transform.forward * input.y;
+        // El personaje solo gira cuando se mueve; quieto, puedes mirar alrededor libremente
+        if (direccion.sqrMagnitude > 0.01f)
+        {
+            Quaternion rotacionDeseada = mirarHaciaCamara
+                ? giroCamara
+                : Quaternion.LookRotation(direccion);
 
-        characterController.Move(movimiento * (velocidad * multiplicadorVelocidad) * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation, rotacionDeseada, velocidadGiro * Time.deltaTime);
+        }
 
-        //rotacion Personaje con A y D
-        transform.Rotate(Vector3.up * input.x * velocidadRotacion * Time.deltaTime);
-
-        //Gravedad y salto
+        // Gravedad y salto
         if (estaEnSuelo && velocidadVertical.y < 0)
         {
             velocidadVertical.y = -2f;
@@ -64,11 +115,12 @@ public class ThirdPersonCharacterController : MonoBehaviour
 
         velocidadVertical.y += gravedad * Time.deltaTime;
 
-        if(estaEnSuelo && movimientos.Personaje.Jump.WasPressedThisFrame())
+        if (estaEnSuelo && movimientos.Personaje.Jump.WasPressedThisFrame())
         {
             velocidadVertical.y = velocidadSalto;
         }
 
-        characterController.Move(velocidadVertical * Time.deltaTime);
+        Vector3 movimiento = direccion * (velocidad * multiplicadorVelocidad) + velocidadVertical;
+        characterController.Move(movimiento * Time.deltaTime);
     }
 }
