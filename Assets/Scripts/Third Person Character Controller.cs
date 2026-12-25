@@ -34,6 +34,11 @@ public class ThirdPersonCharacterController : MonoBehaviour
     private float camaraHorizontal;
     private float camaraVertical;
 
+    // Otros scripts (como el armario) lo ponen en false para tomar el control del personaje.
+    // La camara se sigue moviendo con el mouse.
+    public bool PuedeMoverse { get; set; } = true;
+    public Transform ObjetivoCamara => objetivoCamara;
+
     private void Awake()
     {
         movimientos = new InputActionsPersonaje();
@@ -67,7 +72,9 @@ public class ThirdPersonCharacterController : MonoBehaviour
     private void Update()
     {
         LeerMouse();
-        MoverPersonaje();
+
+        if (PuedeMoverse) MoverPersonaje();
+        else velocidadVertical = Vector3.zero;
 
         // Va al final: el objetivo es hijo del personaje, asi que se fija su rotacion
         // en el mundo para que el giro del personaje no arrastre la camara.
