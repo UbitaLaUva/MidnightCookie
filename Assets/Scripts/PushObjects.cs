@@ -20,6 +20,6 @@ public class PushObjects : MonoBehaviour
             hit.moveDirection.z
         );
 
-        rb.AddForce(pushDirection * pushForce, ForceMode.Force);
+        rb.AddForce(pushDirection * pushForce * Time.deltaTime, ForceMode.Impulse);
     }
 }

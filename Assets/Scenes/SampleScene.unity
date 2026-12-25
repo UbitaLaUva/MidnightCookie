@@ -1292,14 +1292,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 88962840}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -8.23129, y: 4.9642997, z: 4.76466}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: -0, y: -0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -1.3480891, y: -0.28741834, z: 0.61507803}
+  m_LocalScale: {x: 0.3703703, y: 0.24741179, z: 10.9015465}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 266450743}
   - {fileID: 962024231}
-  m_Father: {fileID: 1801430156}
+  m_Father: {fileID: 429142708}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &95434750
 GameObject:
@@ -4626,6 +4626,7 @@ GameObject:
   - component: {fileID: 401586467}
   - component: {fileID: 401586466}
   - component: {fileID: 401586471}
+  - component: {fileID: 401586472}
   m_Layer: 3
   m_Name: ThirdPersonCharacter
   m_TagString: Player
@@ -4768,6 +4769,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PushObjects
   pushForce: 3
+--- !u!114 &401586472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 401586465}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95f1fcbe220aca2429eeaf0b6894da59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AgarrarObjetos
+  capaAgarrable:
+    serializedVersion: 2
+    m_Bits: 64
+  alcance: 0.8
+  ancho: 0.8
+  separacion: 0.1
+  alturaExtra: 0
+  fuerzaSeguimiento: 15
+  velocidadMaxima: 15
+  distanciaParaSoltar: 1
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -5131,8 +5154,9 @@ GameObject:
   - component: {fileID: 429142707}
   - component: {fileID: 429142706}
   - component: {fileID: 429142705}
+  - component: {fileID: 429142709}
   m_Layer: 0
-  m_Name: Cube (59)
+  m_Name: Puerta1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5228,9 +5252,36 @@ Transform:
   m_LocalPosition: {x: -9.892, y: 6.126, z: 4.641}
   m_LocalScale: {x: 0.091730095, y: 4.0418444, z: 2.7}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 88962841}
+  - {fileID: 695380630}
   m_Father: {fileID: 1801430156}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
+--- !u!114 &429142709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 429142704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6c20424ff9990d408d8bf0003851520, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PuertaConPerilla
+  personaje: {fileID: 401586466}
+  perillas: []
+  abrirHaciaOtroLado: 0
+  anguloEntreabierta: 12
+  velocidadEntreabrir: 30
+  anguloMaximo: 100
+  alcanceManos: 0.7
+  alcanceSobreCabeza: 0
+  anguloPerilla: 70
+  tiempoGiro: 0.25
+  largoBrazos: 0.25
+  velocidadEmpuje: 120
+  aceleracion: 400
 --- !u!1 &443131583
 GameObject:
   m_ObjectHideFlags: 0
@@ -7219,14 +7270,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 695380629}
   serializedVersion: 2
-  m_LocalRotation: {x: 1, y: -0, z: -0, w: 0}
-  m_LocalPosition: {x: -8.23571, y: 7.53223, z: 4.5151196}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.7071068, y: -0, z: 0.7071068, w: 0}
+  m_LocalPosition: {x: 1.372287, y: 0.34791788, z: 0.6134409}
+  m_LocalScale: {x: 0.3703703, y: 0.24741176, z: 10.9015465}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 819630106}
   - {fileID: 1197353946}
-  m_Father: {fileID: 1801430156}
+  m_Father: {fileID: 429142708}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 180}
 --- !u!1 &701353675
 GameObject:
@@ -15782,8 +15833,6 @@ Transform:
   - {fileID: 106578755}
   - {fileID: 314478256}
   - {fileID: 1452529180}
-  - {fileID: 88962841}
-  - {fileID: 695380630}
   - {fileID: 931258662}
   - {fileID: 162726796}
   - {fileID: 1903425077}
