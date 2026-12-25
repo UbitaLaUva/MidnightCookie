@@ -5277,11 +5277,11 @@ MonoBehaviour:
   anguloMaximo: 100
   alcanceManos: 0.7
   alcanceSobreCabeza: 0
-  anguloPerilla: 70
-  tiempoGiro: 0.25
   largoBrazos: 0.25
   velocidadEmpuje: 120
   aceleracion: 400
+  frenoAlCerrar: 60
+  velocidadRodear: 1.5
 --- !u!1 &443131583
 GameObject:
   m_ObjectHideFlags: 0
@@ -11845,8 +11845,8 @@ Transform:
   m_GameObject: {fileID: 1302859112}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: -2.45477, y: -0.25055027, z: 0.037929535}
-  m_LocalScale: {x: 3.6404896, y: 0.07586, z: 1.7077513}
+  m_LocalPosition: {x: -2.466, y: -0.25055027, z: 0.037929535}
+  m_LocalScale: {x: 3.6404896, y: 0.07586, z: 1.6864043}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1620733306}
@@ -12959,8 +12959,8 @@ Transform:
   m_GameObject: {fileID: 1456725168}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5, y: 0.5, z: 0.5, w: 0.5}
-  m_LocalPosition: {x: -0.7827699, y: -0.25055027, z: 0.037929535}
-  m_LocalScale: {x: 3.6404896, y: 0.07586, z: 1.7077513}
+  m_LocalPosition: {x: -0.769, y: -0.25055027, z: 0.037929535}
+  m_LocalScale: {x: 3.6404896, y: 0.07586, z: 1.6863362}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 104283625}

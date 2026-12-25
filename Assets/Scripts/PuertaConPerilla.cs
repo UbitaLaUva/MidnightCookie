@@ -3,6 +3,8 @@ using UnityEngine;
 // Va directamente en la puerta (Puerta1), que tiene las perillas como hijas.
 // 1. Presionas "Agarrar" cerca de una perilla y la puerta se entreabre.
 // 2. Desde ahi el nino la termina de abrir al caminar junto a ella: por fuera, por dentro o por el borde.
+// 3. Para cerrarla es igual: "Agarrar" la mueve un poco y el nino la termina de cerrar al caminar junto a ella.
+//    Si esta detras de la puerta abierta, tambien la cierra con solo empujarla, sin presionar nada.
 // Siempre abre hacia el mismo lado. La bisagra se calcula sola: es el borde contrario a las perillas.
 // El orden 50 hace que corra despues del script de movimiento.
 [DefaultExecutionOrder(50)]
@@ -33,10 +35,13 @@ public class PuertaConPerilla : MonoBehaviour
     [SerializeField] private float velocidadEmpuje = 120f;
     [Tooltip("Que tan rapido arranca y frena la puerta")]
     [SerializeField] private float aceleracion = 400f;
+    [Tooltip("Que tan rapido frena al cerrarse despues del empujon. Menos = sigue de largo hasta cerrar")]
+    [SerializeField] private float frenoAlCerrar = 60f;
     [Tooltip("Metros por segundo con que el nino se hace a un lado si camina contra la puerta por dentro")]
     [SerializeField] private float velocidadRodear = 1.5f;
 
     private const float Holgura = 0.08f;
+    private const float AnguloParaEmpujarPorDetras = 60f;
 
     private InputActionsPersonaje acciones;
     private AgarrarObjetos manos;
@@ -50,6 +55,9 @@ public class PuertaConPerilla : MonoBehaviour
 
     private bool sinSeguro;
     private bool entreabriendo;
+    private bool cerrando;           // true = al caminar la cierra, false = al caminar la abre
+    private float objetivoCierre;
+    private bool teniaObjeto;
     private float angulo;            // 0 = cerrada, siempre crece hacia el mismo lado
     private float velocidadAngular;
     private Vector3 direccionCaminar;
@@ -95,23 +103,61 @@ public class PuertaConPerilla : MonoBehaviour
     {
         LeerCaminar();
 
+        // Si la misma tecla acaba de soltar una caja, no debe mover tambien la puerta
+        bool manosLibres = !ManosOcupadas() && !teniaObjeto;
+        teniaObjeto = ManosOcupadas();
+
+        if (manosLibres && acciones.Personaje.Agarrar.WasPressedThisFrame()) UsarPuerta();
+        if (!sinSeguro || cerrando) return;
+
+        if (EmpujaPorDetras()) EmpezarCierre(angulo);
+        else RodearPuerta();
+    }
+
+    private void UsarPuerta()
+    {
         if (!sinSeguro)
         {
-            if (acciones.Personaje.Agarrar.WasPressedThisFrame() && AlcanzaPerilla())
-            {
-                sinSeguro = true;
-                entreabriendo = true;
-            }
-            return;
+            if (!AlcanzaPerilla()) return;
+            sinSeguro = true;
+            entreabriendo = true;
         }
+        else if (MismoPiso() && DistanciaALaHoja() <= personaje.bounds.extents.x + alcanceManos)
+        {
+            if (cerrando)
+            {
+                cerrando = false;
+                entreabriendo = true;
+                velocidadAngular = 0f;
+            }
+            else
+            {
+                EmpezarCierre(angulo - anguloEntreabierta);
+            }
+        }
+    }
 
-        RodearPuerta();
+    private void EmpezarCierre(float objetivo)
+    {
+        cerrando = true;
+        entreabriendo = false;
+        rodeando = false;
+        objetivoCierre = objetivo;
+        velocidadAngular = 0f;
     }
 
     private void FixedUpdate()
     {
         if (!sinSeguro) return;
 
+        if (cerrando) Cerrar();
+        else Abrir();
+
+        bisagra.MoveRotation(Quaternion.AngleAxis(angulo * Sentido, Vector3.up));
+    }
+
+    private void Abrir()
+    {
         float falta = GradosPorAbrir();
         float deseada = 0f;
 
@@ -139,7 +185,39 @@ public class PuertaConPerilla : MonoBehaviour
         }
 
         angulo = nuevo;
-        bisagra.MoveRotation(Quaternion.AngleAxis(angulo * Sentido, Vector3.up));
+    }
+
+    private void Cerrar()
+    {
+        // Los ultimos grados los termina sola, como cuando el pestillo entra en el marco
+        float objetivo = angulo <= anguloEntreabierta + 2f ? 0f : objetivoCierre;
+        float falta = GradosPorCerrar();
+        float deseada = falta > 0f
+            ? -Mathf.Min(falta / Time.fixedDeltaTime, velocidadEmpuje)
+            : -Mathf.Clamp((angulo - objetivo) / Time.fixedDeltaTime, 0f, velocidadEntreabrir);
+
+        // Despues del empujon la puerta conserva parte del impulso
+        float cambio = deseada > velocidadAngular ? frenoAlCerrar : aceleracion;
+        velocidadAngular = Mathf.MoveTowards(velocidadAngular, deseada, cambio * Time.fixedDeltaTime);
+
+        // Si el nino esta en el paso, la puerta espera a que se quite y luego sigue
+        float limite = Mathf.Min(angulo, Mathf.Max(0f, AnguloMinimoPorElCuerpo()));
+        float nuevo = angulo + velocidadAngular * Time.fixedDeltaTime;
+        if (nuevo <= limite)
+        {
+            nuevo = limite;
+            velocidadAngular = 0f;
+        }
+
+        angulo = nuevo;
+
+        if (angulo <= 0.01f)
+        {
+            // Queda cerrada: para volver a abrirla hay que usar la perilla
+            angulo = 0f;
+            cerrando = false;
+            sinSeguro = false;
+        }
     }
 
     // ---------- Preparacion ----------
@@ -269,6 +347,38 @@ public class PuertaConPerilla : MonoBehaviour
         return Mathf.Max(0f, AnguloDeContacto(radio + largoBrazos) + relativo);
     }
 
+    // Grados que el nino quiere cerrar la puerta en este momento
+    private float GradosPorCerrar()
+    {
+        if (!MismoPiso() || direccionCaminar.magnitude < 0.1f) return 0f;
+
+        float relativo = AnguloPersonaje();
+        float radio = personaje.bounds.extents.x;
+
+        // Por el borde o por el lado de afuera: la jala con la mano mientras camina cerca
+        float aLoLargo = Vector3.Dot(personaje.bounds.center - puntoBisagra, DireccionPuerta);
+        if (relativo <= 0f || aLoLargo > anchoPuerta * 0.9f)
+        {
+            return DistanciaALaHoja() <= radio + alcanceManos ? angulo : 0f;
+        }
+
+        // Por detras: la empuja caminando contra ella
+        if (Vector3.Dot(direccionCaminar, HaciaDondeAbre) > -0.1f) return 0f;
+        return Mathf.Max(0f, AnguloDeContacto(radio + largoBrazos) - relativo);
+    }
+
+    // El nino esta entre la puerta abierta y la pared, y camina contra ella
+    private bool EmpujaPorDetras()
+    {
+        float espacio = personaje.bounds.extents.x + Holgura;
+        return angulo >= AnguloParaEmpujarPorDetras
+            && MismoPiso()
+            && AnguloPersonaje() > 0f
+            && AnguloDeContacto(espacio) > 0f
+            && DistanciaALaHoja() < espacio + 0.1f
+            && Vector3.Dot(direccionCaminar, HaciaDondeAbre) < -0.1f;
+    }
+
     // Hasta donde puede abrir sin meterse en el cuerpo del nino
     private float AnguloHastaElCuerpo()
     {
@@ -277,6 +387,16 @@ public class PuertaConPerilla : MonoBehaviour
 
         float contacto = AnguloDeContacto(personaje.bounds.extents.x + Holgura);
         return contacto > 0f ? angulo + relativo - contacto : anguloMaximo;
+    }
+
+    // Hasta donde puede cerrar sin meterse en el cuerpo del nino
+    private float AnguloMinimoPorElCuerpo()
+    {
+        float relativo = AnguloPersonaje();
+        if (relativo > 0f || !MismoPiso()) return 0f;
+
+        float contacto = AnguloDeContacto(personaje.bounds.extents.x + Holgura);
+        return contacto > 0f ? angulo + relativo + contacto : 0f;
     }
 
     // Si camina contra la puerta por dentro, su cuerpo la bloquea.
