@@ -65,6 +65,16 @@
                     "interactions": "",
                     "initialStateCheck": true,
                     "priority": 0
+                },
+                {
+                    "name": "Agarrar",
+                    "type": "Button",
+                    "id": "7f152bc6-5905-42d7-a2ba-8f12c7a6d81e",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -276,6 +286,17 @@
                     "action": "Caminar",
                     "isComposite": false,
                     "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "4fe934ac-ca43-467d-bfd3-ab3bea3af0e8",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Agarrar",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         }

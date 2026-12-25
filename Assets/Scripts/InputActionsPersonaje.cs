@@ -151,6 +151,16 @@ public partial class @InputActionsPersonaje: IInputActionCollection2, IDisposabl
                     ""interactions"": """",
                     ""initialStateCheck"": true,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Agarrar"",
+                    ""type"": ""Button"",
+                    ""id"": ""7f152bc6-5905-42d7-a2ba-8f12c7a6d81e"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -362,6 +372,17 @@ public partial class @InputActionsPersonaje: IInputActionCollection2, IDisposabl
                     ""action"": ""Caminar"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": true
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4fe934ac-ca43-467d-bfd3-ab3bea3af0e8"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Agarrar"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -376,6 +397,7 @@ public partial class @InputActionsPersonaje: IInputActionCollection2, IDisposabl
         m_Personaje_MoveLeft = m_Personaje.FindAction("Move Left", throwIfNotFound: true);
         m_Personaje_MoveRight = m_Personaje.FindAction("Move Right", throwIfNotFound: true);
         m_Personaje_Caminar = m_Personaje.FindAction("Caminar", throwIfNotFound: true);
+        m_Personaje_Agarrar = m_Personaje.FindAction("Agarrar", throwIfNotFound: true);
     }
 
     ~@InputActionsPersonaje()
@@ -462,6 +484,7 @@ public partial class @InputActionsPersonaje: IInputActionCollection2, IDisposabl
     private readonly InputAction m_Personaje_MoveLeft;
     private readonly InputAction m_Personaje_MoveRight;
     private readonly InputAction m_Personaje_Caminar;
+    private readonly InputAction m_Personaje_Agarrar;
     /// <summary>
     /// Provides access to input actions defined in input action map "Personaje".
     /// </summary>
@@ -497,6 +520,10 @@ public partial class @InputActionsPersonaje: IInputActionCollection2, IDisposabl
         /// Provides access to the underlying input action "Personaje/Caminar".
         /// </summary>
         public InputAction @Caminar => m_Wrapper.m_Personaje_Caminar;
+        /// <summary>
+        /// Provides access to the underlying input action "Personaje/Agarrar".
+        /// </summary>
+        public InputAction @Agarrar => m_Wrapper.m_Personaje_Agarrar;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -541,6 +568,9 @@ public partial class @InputActionsPersonaje: IInputActionCollection2, IDisposabl
             @Caminar.started += instance.OnCaminar;
             @Caminar.performed += instance.OnCaminar;
             @Caminar.canceled += instance.OnCaminar;
+            @Agarrar.started += instance.OnAgarrar;
+            @Agarrar.performed += instance.OnAgarrar;
+            @Agarrar.canceled += instance.OnAgarrar;
         }
 
         /// <summary>
@@ -570,6 +600,9 @@ public partial class @InputActionsPersonaje: IInputActionCollection2, IDisposabl
             @Caminar.started -= instance.OnCaminar;
             @Caminar.performed -= instance.OnCaminar;
             @Caminar.canceled -= instance.OnCaminar;
+            @Agarrar.started -= instance.OnAgarrar;
+            @Agarrar.performed -= instance.OnAgarrar;
+            @Agarrar.canceled -= instance.OnAgarrar;
         }
 
         /// <summary>
@@ -652,5 +685,12 @@ public partial class @InputActionsPersonaje: IInputActionCollection2, IDisposabl
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnCaminar(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Agarrar" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnAgarrar(InputAction.CallbackContext context);
     }
 }
