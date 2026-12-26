@@ -10,6 +10,9 @@ public class ThirdPersonCharacterController : MonoBehaviour
     [Header("Movimiento")]
     [SerializeField] private float velocidad = 1;
     [SerializeField] private float multiplicadorVelocidad = 10;
+    [Tooltip("Velocidad al caminar lento (1 = normal)")]
+    [Range(0.1f, 1f)]
+    [SerializeField] private float velocidadLenta = 0.4f;
     public float gravedad = -9.81f;
     public float velocidadSalto = 5;
 
@@ -38,6 +41,14 @@ public class ThirdPersonCharacterController : MonoBehaviour
     // La camara se sigue moviendo con el mouse.
     public bool PuedeMoverse { get; set; } = true;
     public Transform ObjetivoCamara => objetivoCamara;
+
+    // Los cambia PosturaPersonaje al agacharse o acostarse
+    public float MultiplicadorPostura { get; set; } = 1f;
+    public bool PuedeSaltar { get; set; } = true;
+
+    // Caminando lento, agachado o acostado no hace ruido al pisar
+    public bool CaminandoLento { get; private set; }
+    public bool HaceRuido => !CaminandoLento && MultiplicadorPostura >= 1f;
 
     private void Awake()
     {
@@ -122,12 +133,16 @@ public class ThirdPersonCharacterController : MonoBehaviour
 
         velocidadVertical.y += gravedad * Time.deltaTime;
 
-        if (estaEnSuelo && movimientos.Personaje.Jump.WasPressedThisFrame())
+        if (estaEnSuelo && PuedeSaltar && movimientos.Personaje.Jump.WasPressedThisFrame())
         {
             velocidadVertical.y = velocidadSalto;
         }
 
-        Vector3 movimiento = direccion * (velocidad * multiplicadorVelocidad) + velocidadVertical;
+        // Caminar lento: mientras se mantiene presionada la accion
+        CaminandoLento = movimientos.Personaje.CaminarLento.IsPressed();
+        float reduccion = Mathf.Min(MultiplicadorPostura, CaminandoLento ? velocidadLenta : 1f);
+
+        Vector3 movimiento = direccion * (velocidad * multiplicadorVelocidad * reduccion) + velocidadVertical;
         characterController.Move(movimiento * Time.deltaTime);
     }
 }
