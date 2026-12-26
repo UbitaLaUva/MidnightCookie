@@ -88,10 +88,16 @@ public class Armario : MonoBehaviour
         bool manosLibres = !cargando && !teniaObjeto;
         teniaObjeto = cargando;
 
-        if (ocupado || !manosLibres || !acciones.Personaje.Agarrar.WasPressedThisFrame()) return;
+        if (ocupado || !manosLibres) return;
+        if (!Escondido && !EstaAlFrente()) return;
 
-        if (Escondido) StartCoroutine(Salir());
-        else if (EstaAlFrente()) StartCoroutine(Entrar());
+        if (!acciones.Personaje.Agarrar.WasPressedThisFrame())
+        {
+            IndicadorInteraccion.Pedir(Escondido ? focoCamara : centroPuertas);
+            return;
+        }
+
+        StartCoroutine(Escondido ? Salir() : Entrar());
     }
 
     // ---------- Entrar y salir ----------

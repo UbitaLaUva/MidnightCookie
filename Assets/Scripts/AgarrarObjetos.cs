@@ -65,11 +65,19 @@ public class AgarrarObjetos : MonoBehaviour
 
     private void Update()
     {
-        if (acciones.Personaje.Agarrar.WasPressedThisFrame())
+        bool presiono = acciones.Personaje.Agarrar.WasPressedThisFrame();
+
+        if (TieneObjeto)
         {
-            if (TieneObjeto) Soltar();
-            else IntentarAgarrar();
+            if (presiono) Soltar();
+            return;
         }
+
+        Rigidbody cercano = BuscarCercano();
+        if (cercano == null) return;
+
+        if (presiono) Agarrar(cercano);
+        else IndicadorInteraccion.Pedir(PuntoIndicador(cercano), 1); // la caja tiene prioridad sobre la puerta
     }
 
     private void FixedUpdate()
@@ -94,7 +102,7 @@ public class AgarrarObjetos : MonoBehaviour
         if (tiempoLejos > TiempoAtorado) Soltar();
     }
 
-    private void IntentarAgarrar()
+    private Rigidbody BuscarCercano()
     {
         ZonaDeteccion(out Vector3 centro, out Vector3 mitad);
         int cantidad = Physics.OverlapBoxNonAlloc(
@@ -117,7 +125,14 @@ public class AgarrarObjetos : MonoBehaviour
             }
         }
 
-        if (masCercano != null) Agarrar(masCercano);
+        return masCercano;
+    }
+
+    // Encima del objeto
+    private static Vector3 PuntoIndicador(Rigidbody rb)
+    {
+        Collider c = rb.GetComponentInChildren<Collider>();
+        return new Vector3(c.bounds.center.x, c.bounds.max.y, c.bounds.center.z);
     }
 
     private void Agarrar(Rigidbody rb)

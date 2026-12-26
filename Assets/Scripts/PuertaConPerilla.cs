@@ -104,10 +104,15 @@ public class PuertaConPerilla : MonoBehaviour
         LeerCaminar();
 
         // Si la misma tecla acaba de soltar una caja, no debe mover tambien la puerta
-        bool manosLibres = !ManosOcupadas() && !teniaObjeto;
+        bool manosLibres = personaje.enabled && !ManosOcupadas() && !teniaObjeto;
         teniaObjeto = ManosOcupadas();
 
-        if (manosLibres && acciones.Personaje.Agarrar.WasPressedThisFrame()) UsarPuerta();
+        if (manosLibres && AlAlcance())
+        {
+            if (acciones.Personaje.Agarrar.WasPressedThisFrame()) UsarPuerta();
+            else if (MostrarIndicador()) IndicadorInteraccion.Pedir(PerillaMasCercana());
+        }
+
         if (!sinSeguro || cerrando) return;
 
         if (EmpujaPorDetras()) EmpezarCierre(angulo);
@@ -118,23 +123,44 @@ public class PuertaConPerilla : MonoBehaviour
     {
         if (!sinSeguro)
         {
-            if (!AlcanzaPerilla()) return;
             sinSeguro = true;
             entreabriendo = true;
         }
-        else if (MismoPiso() && DistanciaALaHoja() <= personaje.bounds.extents.x + alcanceManos)
+        else if (cerrando)
         {
-            if (cerrando)
-            {
-                cerrando = false;
-                entreabriendo = true;
-                velocidadAngular = 0f;
-            }
-            else
-            {
-                EmpezarCierre(angulo - anguloEntreabierta);
-            }
+            cerrando = false;
+            entreabriendo = true;
+            velocidadAngular = 0f;
         }
+        else
+        {
+            EmpezarCierre(angulo - anguloEntreabierta);
+        }
+    }
+
+    // Cerrada se usa desde la perilla. Abierta, desde cualquier parte de la puerta
+    private bool AlAlcance()
+    {
+        if (!sinSeguro) return AlcanzaPerilla();
+        return MismoPiso() && DistanciaALaHoja() <= personaje.bounds.extents.x + alcanceManos;
+    }
+
+    // No aparece mientras se mueve ni recien entreabierta, para que no la cierren por error
+    private bool MostrarIndicador()
+    {
+        return !sinSeguro || (!cerrando && angulo > anguloEntreabierta + 15f);
+    }
+
+    private Vector3 PerillaMasCercana()
+    {
+        Vector3 cuerpo = personaje.bounds.center;
+        Vector3 mejor = CentroPerilla(perillas[0]);
+        foreach (Transform p in perillas)
+        {
+            Vector3 centro = CentroPerilla(p);
+            if ((centro - cuerpo).sqrMagnitude < (mejor - cuerpo).sqrMagnitude) mejor = centro;
+        }
+        return mejor;
     }
 
     private void EmpezarCierre(float objetivo)
