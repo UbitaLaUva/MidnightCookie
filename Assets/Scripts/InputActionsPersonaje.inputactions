@@ -75,6 +75,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "CaminarLento",
+                    "type": "Button",
+                    "id": "badbec63-c299-42f8-94ca-0f81c0ed208d",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -295,6 +305,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "Agarrar",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a38844ac-8211-4db9-a776-0bb8732b41be",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CaminarLento",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }
